@@ -4,7 +4,7 @@ A website in Russian where tourists ask an AI assistant questions about Sri Lank
 
 ## Run it
 
-Needs Node.js 22 or newer.
+Needs Node.js 22.13 or newer.
 
     npm install
     ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
@@ -25,6 +25,19 @@ Tests need no key: `npm test`.
 
 Never put the key in this repository.
 
+## Paid access
+
+Off until `PASS_PRICE` is set. Then every visitor gets `FREE_QUESTIONS` a day (counted by internet address), and after that needs a pass: a code worth `PASS_QUESTIONS` questions, valid `PASS_DAYS` days from its first question. Emergency numbers and urgent prepared answers stay free. All settings are in `.env.example`; to change the price, change `PASS_PRICE` and restart.
+
+Two ways to get a code; either or both can be on:
+
+- **PayHere.** Needs `PAYHERE_MERCHANT_ID`, `PAYHERE_SECRET`, `SERVER_URL` (the AI server) and `SITE_URL` (the page, `https://simplyshamal.github.io/sri-lanka-assistant/`). In PayHere, Integrations, add the page's domain to get the secret. It uses the PayHere sandbox, which moves no money, until `PAYHERE_LIVE=1`; the sandbox has its own account, ID and secret.
+- **By hand, for cash.** Set `ADMIN_KEY` to a long random text and open `/admin` on the AI server to create a code. `PASS_CONTACT` tells visitors how to reach you.
+
+Codes are kept in the file `DATA_FILE`. **The host must have a permanent disk for it**: on hosts that wipe files on restart, paid codes would be lost. Run one copy of the server.
+
+Before `PAYHERE_LIVE=1`: make one sandbox payment from start to finish, and publish refund terms and a privacy notice.
+
 ## Before launch
 
 - **Where visitors are.** Anthropic's [supported countries](https://www.anthropic.com/supported-countries) include Sri Lanka but not Russia. Serving people who are in Russia needs a different AI provider. Only `src/chat.js` talks to the AI.
@@ -35,5 +48,6 @@ Never put the key in this repository.
 
 - `src/prompt.js`: what the assistant knows and how it answers. Facts were checked on 30 December 2026; recheck them regularly.
 - `src/chat.js`: the AI call, with web search. `src/app.js`: web server. `src/limits.js`: limits.
+- `src/passes.js`: codes and counting. `src/payhere.js`: the only file that knows PayHere on the server; the buyer form is in `docs/index.html`. `src/setup.js`: reads the settings. `admin/`: the page for creating codes.
 - `docs/`: the page. Emergency numbers are in `docs/index.html`, `docs/answers.js` and `src/prompt.js`; change all three.
 - `preview/transport.js`: only for the private preview on claude.ai.

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Выдать код доступа</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="intro">
+  <h1>Выдать код доступа</h1>
+  <p>Для туриста, который заплатил вам наличными. Каждое нажатие создаёт новый код.</p>
+  <form id="grant" class="fields">
+    <label>Ключ владельца<input id="key" type="password" autocomplete="current-password" required></label>
+    <button class="main">Создать код</button>
+  </form>
+  <p id="out" role="status"></p>
+</main>
+<script type="module" src="admin.js"></script>
+</body>
+</html>

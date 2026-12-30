@@ -1,6 +1,7 @@
 import { ask, live } from './transport.js';
 import { ANSWERS, CHECKED, find } from './answers.js';
 import { render, link } from './markdown.js';
+import * as access from './access.js';
 
 const $ = id => document.getElementById(id);
 const KEY = 'lanka-chat-v1';
@@ -16,6 +17,7 @@ const ERRORS = {
   rate_limited: 'Слишком много вопросов подряд. Подождите немного и повторите.',
   network: 'Связь прервалась. Проверьте интернет и повторите.',
   refused: 'На этот вопрос помощник не может ответить. Попробуйте спросить иначе.',
+  payment_required: 'Бесплатные вопросы на сегодня закончились. Чтобы спросить дальше, откройте полный доступ.',
   unavailable: 'Здесь помощник не может отвечать. Откройте страницу на claude.ai, войдя в аккаунт.',
   not_granted: 'Чтобы помощник отвечал, разрешите этой странице использовать Claude и обновите её.',
   session_expired: 'Войдите в аккаунт заново и повторите вопрос.',
@@ -87,12 +89,17 @@ async function answer() {
   let error = null, result = null;
   try {
     result = await ask(recent.map(({ role, content }) => ({ role, content })), {
-      signal: mine.signal,
+      signal: mine.signal, code: access.code(),
       onText(text) { if (!current()) return; const stick = nearEnd(); box.replaceChildren(render(text)); if (stick) toEnd(); },
     });
   } catch (e) { error = { code: e?.code || 'server', text: e?.text }; }
   if (!current()) return;
   ctl = null;
+  access.refresh();
+  const unpaid = error?.code === 'payment_required';
+  // Someone in danger gets the prepared answer even without paying.
+  const urgent = unpaid && find(recent.at(-1).content);
+  if (urgent?.first) { box.remove(); return prepared(); }
   const text = result?.text || error?.text;
   if (text) {
     const cut = result?.truncated ? 'Ответ получился слишком длинным и обрезан. Попросите продолжить.'
@@ -103,7 +110,9 @@ async function answer() {
     box.replaceChildren();
     const stopped = error?.code === 'cancelled';
     box.append(el('p', stopped ? 'wait' : 'warn', stopped ? 'Вопрос остановлен.' : ERRORS[error?.code] || 'Помощник сейчас не отвечает. Повторите чуть позже.'));
-    const acts = el('div', 'acts'); acts.append(button('Повторить', () => { if (!ctl) { box.remove(); answer(); } })); box.append(acts);
+    const acts = el('div', 'acts');
+    if (unpaid) acts.append(button('Открыть доступ', () => access.open()));
+    acts.append(button('Повторить', () => { if (!ctl) { box.remove(); answer(); } })); box.append(acts);
   }
   if (nearEnd()) toEnd();
   save(); busy(false);
@@ -151,3 +160,5 @@ $('palms').innerHTML = palm(1062, 190, 1.150) + palm(1140, 262, .8) + palm(96, 2
 
 draw(); size(); busy(false);
 if (turns.length) toEnd();
+// Once access is open, answer the question that was waiting for it.
+access.start(() => { if (!ctl && turns.at(-1)?.role === 'user') { draw(); answer(); } });
