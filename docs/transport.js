@@ -1,13 +1,18 @@
 // Sends the conversation to this site's own server, which holds the AI key.
 // ask(turns, {onText, signal}) resolves {text, sources, truncated}
 // or rejects {code, text?}.
+import { API } from './config.js';
+
+// GitHub Pages has no server of its own, so without an address in config.js
+// the page falls back to prepared answers.
+export const live = Boolean(API) || !location.hostname.endsWith('.github.io');
 
 export async function ask(turns, { onText, signal }) {
   let text = '';
   const fail = code => ({ code, text });
   let res;
   try {
-    res = await fetch('/api/chat', {
+    res = await fetch(`${API}/api/chat`, {
       method: 'POST', headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ messages: turns }), signal,
     });

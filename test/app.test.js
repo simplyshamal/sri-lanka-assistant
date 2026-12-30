@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createApp } from '../src/app.js';
 import { chat, cleanTurns } from '../src/chat.js';
+import { ANSWERS, find } from '../docs/answers.js';
 import { limiter } from '../src/limits.js';
 
 async function withApp(options, fn) {
@@ -63,4 +64,22 @@ test('turn checks', () => {
   assert.equal(cleanTurns([{ role: 'assistant', content: 'x' }]), null);
   assert.equal(cleanTurns([{ role: 'user', content: 'x'.repeat(4001) }]), null);
   assert.deepEqual(cleanTurns([{ role: 'user', content: 'x', extra: 1 }]), [{ role: 'user', content: 'x' }]);
+});
+
+test('only listed sites may call the server from a browser', () => withApp({ chat: async () => ({ sources: [] }), origins: ['https://a.github.io'] }, async base => {
+  const ask = origin => fetch(`${base}/api/chat`, { method: 'OPTIONS', headers: { origin } });
+  assert.equal((await ask('https://a.github.io')).headers.get('access-control-allow-origin'), 'https://a.github.io');
+  assert.equal((await ask('https://b.github.io')).headers.get('access-control-allow-origin'), null);
+}));
+
+test('prepared answers match questions, danger first', () => {
+  for (const x of ANSWERS) assert.equal(find(x.q), x);
+  const topic = t => find(t)?.q;
+  assert.match(topic('виза'), /ETA/);
+  assert.match(topic('как доехать до эллы на поезде'), /Эллу/);
+  assert.match(topic('обезьяна поцарапала, сколько стоит вакцина'), /собака/);
+  assert.match(topic('попал в аварию на байке'), /Срочно/);
+  assert.match(topic('украли телефон в Элле'), /Украли/);
+  assert.match(topic('у меня украли паспорт'), /паспорт/);
+  assert.equal(topic('кто изобрёл радио'), undefined);
 });

@@ -2,6 +2,8 @@
 // The real website uses public/transport.js instead.
 import { RULES, today } from './prompt.js';
 
+export const live = true;
+
 export async function ask(turns, { onText, signal }) {
   const sample = await globalThis.claude?.use('sample');
   if (!sample) throw { code: 'unavailable' };

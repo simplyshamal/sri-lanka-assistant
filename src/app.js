@@ -6,7 +6,8 @@ import { limiter } from './limits.js';
 const FILES = {
   '/': ['index.html', 'text/html'], '/style.css': ['style.css', 'text/css'],
   '/app.js': ['app.js', 'text/javascript'], '/markdown.js': ['markdown.js', 'text/javascript'],
-  '/transport.js': ['transport.js', 'text/javascript'],
+  '/transport.js': ['transport.js', 'text/javascript'], '/answers.js': ['answers.js', 'text/javascript'],
+  '/config.js': ['config.js', 'text/javascript'],
 };
 const HEADERS = {
   'content-security-policy': "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
@@ -22,13 +23,18 @@ async function readJson(req) {
   return JSON.parse(Buffer.concat(parts).toString('utf8'));
 }
 
-export function createApp({ chat = realChat, allow = limiter(), trustProxy = false } = {}) {
+export function createApp({ chat = realChat, allow = limiter(), trustProxy = false, origins = [] } = {}) {
   const json = (res, status, body) => res.writeHead(status, { ...HEADERS, 'content-type': 'application/json' }).end(JSON.stringify(body));
 
   return http.createServer(async (req, res) => {
     const path = req.url.split('?')[0];
     if (path === '/health') return json(res, 200, { ok: true });
     if (path === '/api/chat') {
+      // Lets the page on GitHub Pages use this server; other sites are refused by the browser.
+      const origin = req.headers.origin;
+      if (origins.includes(origin)) res.setHeader('access-control-allow-origin', origin);
+      res.setHeader('vary', 'origin');
+      if (req.method === 'OPTIONS') return res.writeHead(204, { 'access-control-allow-methods': 'POST', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400' }).end();
       if (req.method !== 'POST') return json(res, 405, { code: 'method' });
       // Requiring JSON stops other sites from posting here with a plain form.
       if (!req.headers['content-type']?.startsWith('application/json')) return json(res, 415, { code: 'type' });
@@ -55,7 +61,7 @@ export function createApp({ chat = realChat, allow = limiter(), trustProxy = fal
     }
     const file = FILES[path];
     if (!file || !['GET', 'HEAD'].includes(req.method)) return json(res, 404, { code: 'not_found' });
-    const body = await readFile(new URL(`../public/${file[0]}`, import.meta.url));
+    const body = await readFile(new URL(`../docs/${file[0]}`, import.meta.url));
     res.writeHead(200, { ...HEADERS, 'content-type': `${file[1]}; charset=utf-8`, 'cache-control': 'no-cache' }).end(req.method === 'HEAD' ? undefined : body);
   });
 }

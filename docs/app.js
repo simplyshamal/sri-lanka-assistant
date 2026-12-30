@@ -1,4 +1,5 @@
-import { ask } from './transport.js';
+import { ask, live } from './transport.js';
+import { ANSWERS, CHECKED, find } from './answers.js';
 import { render, link } from './markdown.js';
 
 const $ = id => document.getElementById(id);
@@ -66,7 +67,16 @@ function busy(on) {
 
 function size() { const b = $('box'); b.style.height = 'auto'; b.style.height = Math.min(b.scrollHeight + 2, 170) + 'px'; }
 
+// Without an AI server: show the prepared answer that fits the question.
+function prepared() {
+  const hit = find(turns.at(-1).content);
+  const content = hit ? hit.a : 'На этот вопрос готового ответа пока нет. Начните новый чат и выберите тему из списка или спросите короче, например «виза» или «поезд».\n\nСрочная помощь: скорая **1990**, полиция **119**, туристическая линия **1912**.';
+  turns.push({ role: 'assistant', content, cut: hit ? `Готовый ответ, проверен ${CHECKED}. Это не ИИ.` : '' });
+  save(); draw(); toEnd(); busy(false);
+}
+
 async function answer() {
+  if (!live) return prepared();
   const mine = ctl = new AbortController();
   busy(true);
   const box = el('div', 'ai'); box.append(el('p', 'wait', 'Ищу ответ…')); $('log').append(box); toEnd();
@@ -106,7 +116,11 @@ function submit(text) {
   $('box').value = ''; size(); save(); draw(); answer();
 }
 
-$('ideas').append(...IDEAS.map(t => button(t, () => submit(t))));
+if (!live) {
+  $('lead').textContent = 'Готовые ответы для туристов на Шри-Ланке. Выберите тему или напишите вопрос коротко. ИИ-помощник появится позже.';
+  $('note').textContent = `Ответы проверены ${CHECKED}. Визы, цены и погоду проверяйте на официальных сайтах.`;
+}
+$('ideas').append(...(live ? IDEAS : ANSWERS.map(x => x.q)).map(t => button(t, () => submit(t))));
 $('form').onsubmit = e => { e.preventDefault(); if (ctl) ctl.abort(); else submit($('box').value); };
 $('box').oninput = () => { size(); save(); if (!ctl) busy(false); };
 $('box').onkeydown = e => {

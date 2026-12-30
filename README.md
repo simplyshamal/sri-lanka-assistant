@@ -14,7 +14,16 @@ Tests need no key: `npm test`.
 
 ## Put it online
 
-GitHub stores the code, but GitHub Pages can't run this site: the server part keeps the AI key secret. Use a host that runs Node.js from a GitHub repository. Start command `npm start`; set `ANTHROPIC_API_KEY` in the host's settings, and `TRUST_PROXY=1` if it puts a proxy in front. Health check: `/health`.
+**The page, on GitHub Pages.** Settings, Pages, "Deploy from a branch", branch `main`, folder `/docs`. It opens at https://simplyshamal.github.io/sri-lanka-assistant/. Without an AI server it shows the prepared answers from `docs/answers.js`.
+
+**The AI server.** GitHub Pages can't keep the API key secret, so AI answers need a host that runs Node.js from this repository.
+
+1. Build command `npm ci`, start command `npm start`, health check `/health`.
+2. In the host's settings add `ANTHROPIC_API_KEY` and `ALLOWED_ORIGINS=https://simplyshamal.github.io`.
+3. Set `TRUST_PROXY=1` only if the host adds the visitor's address last in `X-Forwarded-For`; otherwise the per-visitor limit can count everyone as one visitor.
+4. Put the server's address in `docs/config.js` and commit. The page then uses the AI.
+
+Never put the key in this repository.
 
 ## Before launch
 
@@ -26,5 +35,5 @@ GitHub stores the code, but GitHub Pages can't run this site: the server part ke
 
 - `src/prompt.js`: what the assistant knows and how it answers. Facts were checked on 30 December 2026; recheck them regularly.
 - `src/chat.js`: the AI call, with web search. `src/app.js`: web server. `src/limits.js`: limits.
-- `public/`: the page. Emergency numbers are in `public/index.html` and `src/prompt.js`; change both.
+- `docs/`: the page. Emergency numbers are in `docs/index.html`, `docs/answers.js` and `src/prompt.js`; change all three.
 - `preview/transport.js`: only for the private preview on claude.ai.
