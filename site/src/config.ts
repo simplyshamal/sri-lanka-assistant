@@ -1,6 +1,7 @@
 // Things you are likely to change.
 export const SITE = {
-  name: 'Simply Sri Lanka',
+  name: 'Simply Шри-Ланка',
+  author: 'by simplyshamal',
   // Address of the AI assistant. While it is empty, the site does not mention the assistant.
   assistantUrl: '',
   // Links to your blog, for example { label: 'Telegram', url: 'https://t.me/...' }.
