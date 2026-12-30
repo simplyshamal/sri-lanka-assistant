@@ -57,7 +57,7 @@ const places = await getPlaces(lang);
     chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.type === type)));
     count.textContent = String(n); none.hidden = n > 0;
     const p = new URLSearchParams(); if (type) p.set('type', type); if (select.value) p.set('month', select.value);
-    history.replaceState(null, '', p.size ? `?${p}` : location.pathname);
+    try { history.replaceState(null, '', p.size ? `?${p}` : location.pathname); } catch { /* the address stays as it was */ }
   };
   chips.forEach((c) => c.addEventListener('click', () => { type = c.dataset.type!; apply(); }));
   select.addEventListener('change', apply);
