@@ -1,0 +1,37 @@
+// Sends the conversation to this site's own server, which holds the AI key.
+// ask(turns, {onText, signal}) resolves {text, sources, truncated}
+// or rejects {code, text?}.
+
+export async function ask(turns, { onText, signal }) {
+  let text = '';
+  const fail = code => ({ code, text });
+  let res;
+  try {
+    res = await fetch('/api/chat', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ messages: turns }), signal,
+    });
+  } catch { throw fail(signal.aborted ? 'cancelled' : 'network'); }
+  if (!res.ok) throw fail(res.status === 429 ? 'rate_limited' : 'server');
+
+  let rest = '', end = null;
+  const decoder = new TextDecoder();
+  try {
+    const reader = res.body.getReader();
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      const lines = (rest + decoder.decode(value, { stream: true })).split('\n');
+      rest = lines.pop();
+      for (const line of lines) {
+        if (!line) continue;
+        const e = JSON.parse(line);
+        if (e.type === 'text') { text += e.text; onText(text); }
+        else end = e;
+      }
+    }
+  } catch { throw fail(signal.aborted ? 'cancelled' : 'network'); }
+  if (end?.type === 'done') return { text, sources: end.sources, truncated: end.truncated };
+  if (end?.code === 'refused') text = '';
+  throw fail(end?.code || 'network');
+}

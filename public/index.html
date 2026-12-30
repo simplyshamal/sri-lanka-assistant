@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Помощник по Шри-Ланке</title>
+<meta name="claude:search" content="A Russian-language AI chat assistant for tourists in Sri Lanka. You type a question or a problem and it answers: entry rules, money, transport, health, weather, places. It has an emergency numbers panel and an illustrated opening screen of a blue train on a stone viaduct among tea hills. Also called a travel chatbot or tourist helpdesk.">
+<meta name="description" content="ИИ-помощник для туристов: вопросы и проблемы на Шри-Ланке, ответы на русском.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Yeseva+One&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <strong>Помощник по Шри-Ланке</strong>
+  <button id="sos" type="button" aria-label="Экстренные номера"><span class="many">Экстренные номера</span><span class="few">SOS</span></button>
+  <button id="fresh" type="button" hidden>Новый чат</button>
+</header>
+
+<main id="scroll">
+  <section id="start">
+    <svg viewBox="0 112 1200 290" preserveAspectRatio="xMidYMin slice" role="img" aria-label="Синий поезд на арочном мосту среди чайных холмов">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sky1)"/><stop offset="1" stop-color="var(--sky2)"/></linearGradient>
+        <linearGradient id="stone" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d9a679"/><stop offset="1" stop-color="#b87f58"/></linearGradient>
+        <pattern id="tea" width="46" height="15" patternUnits="userSpaceOnUse" patternTransform="rotate(-9)"><path d="M0 11q11.500-9 23 0t23 0" fill="none" stroke="#0b4a38" stroke-width="3.500" opacity=".5"/></pattern>
+      </defs>
+      <rect width="1200" height="460" fill="url(#sky)"/>
+      <circle cx="990" cy="172" r="34" fill="var(--sun)"/>
+      <path d="M0 250Q130 130 270 205T520 150T790 215T1010 140T1200 210V460H0Z" fill="var(--far)"/>
+      <path d="M0 305Q170 205 350 285T700 255T1010 285T1200 240V460H0Z" fill="var(--mid)"/>
+      <g id="bridge"></g>
+      <g id="train"></g>
+      <g transform="translate(0 -72)"><path d="M0 330Q120 300 235 372T470 440Q600 462 740 436T985 352T1200 318V560H0Z" fill="#17694e"/>
+      <path d="M0 330Q120 300 235 372T470 440Q600 462 740 436T985 352T1200 318V560H0Z" fill="url(#tea)"/>
+      <g id="palms"></g></g>
+    </svg>
+    <div class="intro">
+      <h1>Что случилось или что хотите узнать?</h1>
+      <p>ИИ-помощник для туристов на Шри-Ланке. Спросите своими словами или начните с готового вопроса.</p>
+      <div id="ideas"></div>
+    </div>
+  </section>
+  <div id="log" aria-live="polite"></div>
+</main>
+
+<form id="form">
+  <div class="row">
+    <label for="box" class="sr">Ваш вопрос</label>
+    <textarea id="box" rows="1" maxlength="4000" placeholder="Опишите вопрос или проблему"></textarea>
+    <button id="send" type="submit">Спросить</button>
+  </div>
+  <p id="note">Отвечает ИИ и может ошибаться. Визы, цены и погоду проверяйте на официальных сайтах. Не присылайте данные паспорта и карт.</p>
+</form>
+
+<dialog id="help" aria-labelledby="helpt">
+  <h2 id="helpt">Экстренные номера</h2>
+  <dl>
+    <div><dt>Скорая помощь</dt><dd><a href="tel:1990">1990</a></dd></div>
+    <div><dt>Полиция</dt><dd><a href="tel:119">119</a></dd></div>
+    <div><dt>Пожарные</dt><dd><a href="tel:110">110</a></dd></div>
+    <div><dt>Туристическая линия, круглосуточно</dt><dd><a href="tel:1912">1912</a></dd></div>
+    <div><dt>Туристическая полиция, Коломбо</dt><dd><a href="tel:+94112421052">+94 11 242 1052</a></dd></div>
+    <div><dt>Посольство России, экстренный</dt><dd><a href="tel:+94777287988">+94 77 728 79 88</a></dd></div>
+    <div><dt>Консульский отдел, 9:00–13:00</dt><dd><a href="tel:+94112697042">+94 11 269 70 42</a></dd></div>
+  </dl>
+  <p>Проверено 30 декабря 2026 года по сайтам посольства, туристического ведомства и правительства Канады.</p>
+  <button id="close" type="button">Закрыть</button>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>

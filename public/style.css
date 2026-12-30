@@ -1,0 +1,54 @@
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#0c1f1a);--ink:light-dark(#10241d,#eaf4ee);--soft:light-dark(#4b6158,#a9c2b6);
+--line:light-dark(#cfdcd4,#2b463c);--mine:light-dark(#ffe3c2,#5a3a1f);--deep:#0d4334;--blue:light-dark(#1553a8,#8fbcff);
+--sky1:light-dark(#ffb877,#123047);--sky2:light-dark(#ffe9cd,#4a6b78);--sun:light-dark(#fff6df,#f4ead0);
+--far:light-dark(#8fbfa6,#2c5a55);--mid:light-dark(#4a9a76,#1f5a48)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:16px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;font-weight:500;min-height:44px;padding:8px 16px;border-radius:10px;border:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+header{background:var(--deep);color:#fff;display:flex;align-items:center;gap:8px;padding:8px max(16px,calc(50vw - 400px))}
+header strong{flex:1;font-weight:600;line-height:1.2}
+header button{background:#fff;color:#8c1d18}
+#fresh{background:transparent;color:#fff;box-shadow:inset 0 0 0 1px #ffffff80}
+main{flex:1;overflow-y:auto}
+#start svg{display:block;width:100%;height:clamp(150px,30vh,340px)}
+.intro{max-width:832px;margin:auto;padding:18px 16px}
+h1{font:400 clamp(28px,4vw,40px)/1.08 "Yeseva One",Georgia,serif;margin:0 0 10px;text-wrap:balance}
+.intro p{margin:0 0 18px;color:var(--soft);max-width:60ch}
+#ideas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:8px}
+#ideas button{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);text-align:start;line-height:1.35;padding:12px 14px}
+#ideas button:hover{background:var(--mine)}
+#log{max-width:832px;margin:auto;padding:0 16px}
+#log:not(:empty){padding-block:24px}
+.me{margin:0 0 20px auto;width:fit-content;max-width:85%;background:var(--mine);padding:10px 16px;border-radius:16px 16px 4px 16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.ai{margin:0 0 32px;overflow-wrap:anywhere}
+.ai p,.ai ul,.ai ol{margin:0 0 12px;max-width:68ch}.ai li{margin-bottom:5px}
+.ai h3{font-size:17px;margin:18px 0 6px}
+a{color:var(--blue)}
+.wait{color:var(--soft)}
+.warn{color:light-dark(#8c1d18,#ffb4a8)}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.acts button{background:transparent;color:var(--soft);box-shadow:inset 0 0 0 1px var(--line);font-size:14px}
+.src{font-size:14px;color:var(--soft);margin-bottom:12px}.src ul{margin:4px 0 0;padding-inline-start:20px}
+form{border-top:1px solid var(--line);padding:12px 16px 10px;background:var(--bg)}
+.row{max-width:800px;margin:auto;display:flex;gap:8px;align-items:flex-end}
+textarea{flex:1;font:inherit;color:inherit;background:transparent;border:1px solid var(--soft);border-radius:12px;padding:10px 14px;min-height:46px;max-height:170px;resize:none}
+textarea::placeholder{color:var(--soft)}
+#send{background:var(--deep);color:#fff;min-height:46px;box-shadow:inset 0 0 0 1px #ffffff40}
+#send:disabled{opacity:.5;cursor:default}
+#note{max-width:800px;margin:8px auto 0;font-size:13px;line-height:1.4;color:var(--soft)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+dialog{width:min(520px,calc(100% - 32px));border:0;border-radius:18px;padding:24px;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#04130eb0}
+dialog h2{font:400 28px/1.1 "Yeseva One",Georgia,serif;margin:0 0 12px}
+dl{margin:0}dl div{display:flex;justify-content:space-between;align-items:center;gap:16px;border-top:1px solid var(--line);min-height:48px}
+dd{margin:0;font-weight:600;white-space:nowrap;font-size:18px}dd a{display:block;padding:10px 0}
+dialog p{font-size:14px;color:var(--soft)}
+#close{background:var(--deep);color:#fff;width:100%}
+.few{display:none}
+@media(max-width:560px){.many{display:none}.few{display:inline}header strong{font-size:15px}header button{padding:8px 11px;font-size:14px}#note{font-size:13px}#start svg{height:27vh;min-height:140px}#send{padding-inline:13px}dd{font-size:16px}}

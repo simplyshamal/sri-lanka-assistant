@@ -1,0 +1,30 @@
+# Помощник по Шри-Ланке
+
+A website in Russian where tourists ask an AI assistant questions about Sri Lanka and get help with problems on the trip.
+
+## Run it
+
+Needs Node.js 22 or newer.
+
+    npm install
+    ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
+    npm start        # with a .env file: node --env-file=.env server.js
+
+Tests need no key: `npm test`.
+
+## Put it online
+
+GitHub stores the code, but GitHub Pages can't run this site: the server part keeps the AI key secret. Use a host that runs Node.js from a GitHub repository. Start command `npm start`; set `ANTHROPIC_API_KEY` in the host's settings, and `TRUST_PROXY=1` if it puts a proxy in front. Health check: `/health`.
+
+## Before launch
+
+- **Where visitors are.** Anthropic's [supported countries](https://www.anthropic.com/supported-countries) include Sri Lanka but not Russia. Serving people who are in Russia needs a different AI provider. Only `src/chat.js` talks to the AI.
+- **Cost.** Every question is paid for by the owner of the key. `MAX_QUESTIONS_PER_DAY` and a per-visitor limit cap it; also set a spend limit in the Claude Console. `CLAUDE_MODEL` changes the model.
+- **Data.** Questions go to Anthropic and are not stored by this server. The chat is kept in the visitor's own browser. The default model needs 30-day data retention at Anthropic. Add a privacy notice.
+
+## Where things are
+
+- `src/prompt.js`: what the assistant knows and how it answers. Facts were checked on 30 December 2026; recheck them regularly.
+- `src/chat.js`: the AI call, with web search. `src/app.js`: web server. `src/limits.js`: limits.
+- `public/`: the page. Emergency numbers are in `public/index.html` and `src/prompt.js`; change both.
+- `preview/transport.js`: only for the private preview on claude.ai.
