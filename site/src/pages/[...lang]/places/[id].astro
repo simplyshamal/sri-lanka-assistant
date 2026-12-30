@@ -43,7 +43,7 @@ const jsonld = { '@context': 'https://schema.org', '@type': 'TouristAttraction',
         <Heart id={id} title={p.title} d={d} wide />
         <a class="btn ghost" href={mapsLink(p.lat, p.lon)} target="_blank" rel="noopener"><Icon name="pin" />{d.places.map}</a>
       </aside>
-      <div class="prose"><Content /><p class="checked">{d.guide.checked} {p.checked.toLocaleDateString(d.locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}</p></div>
+      <div class="prose"><Content /><p class="checked">{d.places.unchecked}</p></div>
     </div>
   </article>
   <section class="wrap section">

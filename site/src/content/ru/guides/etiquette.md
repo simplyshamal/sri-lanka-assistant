@@ -4,7 +4,6 @@ tagline: "Храмы, статуи Будды, дроны и вейпы"
 icon: temple
 order: 8
 sources: []
-checked: 2026-12-30
 ---
 
 ## В храме

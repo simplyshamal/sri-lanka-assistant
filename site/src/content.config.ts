@@ -19,7 +19,6 @@ const places = defineCollection({
     time: z.string(),
     price: z.string(),
     near: z.array(z.string()),
-    checked: z.coerce.date(),
   }),
 });
 
@@ -31,7 +30,8 @@ const guides = defineCollection({
     icon: z.string(),
     order: z.number(),
     sources: z.array(z.tuple([z.string(), z.string()])),
-    checked: z.coerce.date(),
+    // Set only after comparing the facts in the article with sources.
+    checked: z.coerce.date().optional(),
   }),
 });
 

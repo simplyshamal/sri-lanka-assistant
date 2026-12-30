@@ -4,7 +4,6 @@ tagline: "Вода, комары, животные и страховка"
 icon: shield
 order: 5
 sources: []
-checked: 2026-12-30
 ---
 
 ## Перед поездкой

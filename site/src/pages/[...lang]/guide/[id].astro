@@ -18,7 +18,7 @@ const rest = (await getGuides(lang)).filter((x) => x.id !== guide.id);
   <div class="wrap page-top cols">
     <article>
       <h1>{g.title}</h1><p class="lead">{g.tagline}</p>
-      <p class="checked"><Icon name="shield" size={20} />{d.guide.checked} {g.checked.toLocaleDateString(d.locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}</p>
+      {g.checked ? <p class="checked"><Icon name="shield" size={20} />{d.guide.checked} {g.checked.toLocaleDateString(d.locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}</p> : <p class="lead">{d.guide.unchecked}</p>}
       <div class="prose"><Content />
         {g.sources.length > 0 && <Fragment><h2>{d.guide.sources}</h2><ul>{g.sources.map(([name, href]) => <li><a href={href} rel="noopener" target="_blank">{name}</a></li>)}</ul></Fragment>}
       </div>
