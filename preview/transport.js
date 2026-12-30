@@ -1,8 +1,9 @@
 // Private preview on claude.ai: asks Claude through the viewer's own account.
-// The real website uses public/transport.js instead.
+// The real website uses docs/transport.js instead.
 import { RULES, today } from './prompt.js';
 
 export const live = true;
+export const api = null; // no paid access in the preview
 
 export async function ask(turns, { onText, signal }) {
   const sample = await globalThis.claude?.use('sample');

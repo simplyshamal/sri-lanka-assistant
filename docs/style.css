@@ -35,7 +35,7 @@ a{color:var(--blue)}
 .acts{display:flex;flex-wrap:wrap;gap:8px}
 .acts button{background:transparent;color:var(--soft);box-shadow:inset 0 0 0 1px var(--line);font-size:14px}
 .src{font-size:14px;color:var(--soft);margin-bottom:12px}.src ul{margin:4px 0 0;padding-inline-start:20px}
-form{border-top:1px solid var(--line);padding:12px 16px 10px;background:var(--bg)}
+#form{border-top:1px solid var(--line);padding:12px 16px 10px;background:var(--bg)}
 .row{max-width:800px;margin:auto;display:flex;gap:8px;align-items:flex-end}
 textarea{flex:1;font:inherit;color:inherit;background:transparent;border:1px solid var(--soft);border-radius:12px;padding:10px 14px;min-height:46px;max-height:170px;resize:none}
 textarea::placeholder{color:var(--soft)}
@@ -49,6 +49,18 @@ dialog h2{font:400 28px/1.1 "Yeseva One",Georgia,serif;margin:0 0 12px}
 dl{margin:0}dl div{display:flex;justify-content:space-between;align-items:center;gap:16px;border-top:1px solid var(--line);min-height:48px}
 dd{margin:0;font-weight:600;white-space:nowrap;font-size:18px}dd a{display:block;padding:10px 0}
 dialog p{font-size:14px;color:var(--soft)}
-#close{background:var(--deep);color:#fff;width:100%}
+#close,.main{background:var(--deep);color:#fff;width:100%}
+#payclose{width:100%;background:transparent;color:inherit;box-shadow:inset 0 0 0 1px var(--line)}
+#access{max-width:800px;margin:6px auto 0;font-size:14px;color:var(--soft)}
+#access button{background:none;color:var(--blue);padding:8px 6px;text-decoration:underline}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin:0 0 18px}
+.fields>p,.fields>h3,.fields>button{grid-column:1/-1;margin:0}
+.fields label{font-size:14px;color:var(--soft)}
+.fields input{display:block;width:100%;min-height:44px;margin-top:4px;padding:8px 12px;font:inherit;font-size:16px;color:var(--ink);background:transparent;border:1px solid var(--soft);border-radius:10px}
+#enter button{background:transparent;color:inherit;box-shadow:inset 0 0 0 1px var(--soft)}
+#paymsg{color:var(--ink);background:var(--mine);padding:10px 14px;border-radius:10px}
+#mine,#offer,#contact{font-size:16px;color:var(--ink)}
+#mycode{white-space:nowrap}
+#payt:focus{outline:0}
 .few{display:none}
 @media(max-width:560px){.many{display:none}.few{display:inline}header strong{font-size:15px}header button{padding:8px 11px;font-size:14px}#note{font-size:13px}#start svg{height:27vh;min-height:140px}#send{padding-inline:13px}dd{font-size:16px}}
