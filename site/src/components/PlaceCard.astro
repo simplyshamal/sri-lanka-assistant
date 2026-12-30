@@ -1,0 +1,30 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Photo from './Photo.astro';
+import Heart from './Heart.astro';
+import { t, url, type Lang } from '../i18n';
+import { slug } from '../lib/content';
+interface Props { place: CollectionEntry<'places'>; lang: Lang; sizes?: string; class?: string; hidden?: boolean }
+const { place, lang, sizes = '(max-width: 760px) 80vw, 33vw', class: cls, hidden, ...rest } = Astro.props;
+const d = t(lang), id = slug(place), p = place.data;
+---
+<article class:list={['card', cls]} hidden={hidden} {...rest}>
+  <div class="pic"><Photo id={id} sizes={sizes} alt="" name={`p-${id}`} /></div>
+  <Heart id={id} title={p.title} d={d} />
+  <div class="cap">
+    <h3><a href={url(lang, `places/${id}`)}>{p.title}</a></h3>
+    <p>{p.tagline}</p>
+  </div>
+</article>
+<style>
+  .card { position: relative; display: flex; flex-direction: column; min-width: 0; }
+  .pic { flex: 1; min-height: 0; border-radius: var(--r); overflow: hidden; background: var(--sand); aspect-ratio: 4 / 5; }
+  .pic :global(img), .pic :global(picture) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .pic :global(img) { transition: transform 1.2s var(--ease); }
+  .card:hover .pic :global(img) { transform: scale(1.05); }
+  .card :global(.heart) { position: absolute; top: .9rem; right: .9rem; z-index: 2; }
+  .cap { padding: 1rem .25rem 0; }
+  .cap p { color: var(--soft); font-size: 1rem; line-height: 1.45; margin-top: .3rem; }
+  .cap a { text-decoration: none; }
+  .cap a::after { content: ''; position: absolute; inset: 0; border-radius: var(--r); }
+</style>

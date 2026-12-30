@@ -1,0 +1,38 @@
+---
+import Photo from './Photo.astro';
+import { t, url, type Lang } from '../i18n';
+import type { Route, Place } from '../lib/content';
+import { slug } from '../lib/content';
+interface Props { route: Route; lang: Lang; places: Place[] }
+const { route: r, lang, places } = Astro.props;
+const d = t(lang);
+const name = (id: string) => places.find((p) => slug(p) === id)!.data.title.replace('Национальный парк ', '');
+---
+<article class="route reveal">
+  <div class="pic"><Photo id={r.photo} sizes="(max-width: 760px) 100vw, 45vw" alt="" name={`r-${r.id}`} /></div>
+  <div class="body">
+    <p class="days"><b>{r.days}</b> {d.routes.days}</p>
+    <h3><a href={url(lang, `routes/${r.id}`)}>{r.title}</a></h3>
+    <p class="tag">{r.tagline}</p>
+    <ol>{r.steps.map((s) => <li>{name(s.place)}</li>)}</ol>
+    <p class="when">{r.season}</p>
+  </div>
+</article>
+<style>
+  .route { position: relative; display: grid; grid-template-columns: 1.15fr 1fr; border-radius: calc(var(--r) + 8px); background: var(--sand); overflow: hidden; }
+  .pic { position: relative; min-height: 27rem; overflow: hidden; }
+  .pic :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .pic :global(img) { transition: transform 1.4s var(--ease); }
+  .route:hover .pic :global(img) { transform: scale(1.04); }
+  .body { padding: clamp(1.5rem, 3.5vw, 3.25rem); display: flex; flex-direction: column; align-items: flex-start; }
+  .days { font-weight: 550; color: var(--sun-ink); }
+  .days b { font: 500 clamp(2.5rem, 5vw, 4rem)/1 var(--display); letter-spacing: -.06em; }
+  h3 { font-size: clamp(1.4rem, 2.4vw, 2rem); margin-top: 1rem; }
+  h3 a { text-decoration: none; } h3 a::after { content: ''; position: absolute; inset: 0; }
+  .tag { margin-top: .6rem; color: var(--soft); }
+  ol { list-style: none; margin: 1.5rem 0; padding: 0; display: flex; flex-wrap: wrap; gap: .15rem .55rem; font-weight: 550; }
+  li:not(:last-child)::after { content: '→'; margin-left: .55rem; color: var(--sun); }
+  .when { margin-top: auto; padding: .35rem .95rem; border-radius: 99px; background: #fff; font-size: .95rem; font-weight: 550; }
+  .route:nth-child(even) .pic { order: 2; }
+  @media (max-width: 760px) { .route { grid-template-columns: 1fr; } .pic { min-height: 0; aspect-ratio: 4/3; } .route:nth-child(even) .pic { order: 0; } }
+</style>

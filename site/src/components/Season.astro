@@ -1,0 +1,146 @@
+---
+import Photo from './Photo.astro';
+import { t, url, type Lang } from '../i18n';
+import { slug, type Place } from '../lib/content';
+import { island, point } from '../lib/geo';
+import { monthsFor, REGIONS, SEASONS, type Region } from '../lib/taxonomy';
+interface Props { lang: Lang; places: Place[] }
+const { lang, places } = Astro.props;
+const d = t(lang);
+const now = new Date().getMonth();
+const good = places.filter((x) => monthsFor(x.data.region).includes(now + 1));
+// Soft patches of colour; the outline of the island cuts them to shape.
+const patches: Record<Region, [number, number, number][]> = {
+  north: [[8.95, 80.35, 125], [9.6, 80.2, 95]],
+  culture: [[8.05, 80.45, 120], [8.2, 80.85, 75]],
+  east: [[8.55, 81.25, 85], [7.6, 81.7, 105], [6.85, 81.8, 70]],
+  hills: [[6.98, 80.78, 78]],
+  south: [[7.1, 79.95, 70], [6.4, 80.1, 85], [6.05, 80.65, 95], [6.3, 81.3, 60]],
+};
+// Names that fit without covering each other. The rest appear on hover and in the list.
+const named: Record<string, [number, number, string]> = {
+  jaffna: [14, 6, 'start'], anuradhapura: [-14, 6, 'end'], trincomalee: [-14, 6, 'end'], sigiriya: [0, -17, 'middle'], kandy: [-14, 6, 'end'],
+  colombo: [14, 6, 'start'], ella: [14, 6, 'start'], galle: [10, -12, 'start'], 'arugam-bay': [16, 28, 'end'], yala: [-12, -6, 'end'],
+};
+---
+<section class="season" id="season" data-season={JSON.stringify(SEASONS)} data-levels={JSON.stringify(d.levels)}>
+  <div class="wrap grid">
+    <div class="copy">
+      <h2>{d.season.title}</h2>
+      <p class="lead">{d.season.lead}</p>
+      <fieldset>
+        <legend class="sr">{d.season.pick}</legend>
+        {d.monthsShort.map((m, i) => (
+          <label><input type="radio" name="month" value={i} checked={i === now} aria-label={d.months[i]} /><span>{m}</span></label>
+        ))}
+      </fieldset>
+      <ul class="regions">
+        {REGIONS.map((r) => (
+          <li data-region={r} data-level={SEASONS[r][now]}><i></i><b>{d.regions[r]}</b><span>{d.levels[SEASONS[r][now]]}</span></li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="map">
+      <svg viewBox="-20 0 520 830" role="group" aria-label={d.season.mapLabel}>
+        <defs>
+          <clipPath id="isl"><path d={island.path} /></clipPath>
+          <filter id="blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="20" /></filter>
+        </defs>
+        <path d={island.path} class="land" />
+        <g clip-path="url(#isl)"><g filter="url(#blur)">
+          {REGIONS.map((r) => <g data-region={r} data-level={SEASONS[r][now]}>{patches[r].map(([la, lo, rad]) => { const p = point(la, lo); return <circle cx={p.x} cy={p.y} r={rad} />; })}</g>)}
+        </g></g>
+        <path d={island.path} class="edge" />
+        {places.map((pl) => {
+          const id = slug(pl), p = point(pl.data.lat, pl.data.lon), n = named[id];
+          return (
+            <a href={url(lang, `places/${id}`)} aria-label={pl.data.title} data-region={pl.data.region} data-level={SEASONS[pl.data.region][now]} class="dot">
+              <circle cx={p.x} cy={p.y} r="17" class="hit" /><circle cx={p.x} cy={p.y} r="6.5" class="mark" />
+              {n ? <text x={p.x + n[0]} y={p.y + n[1]} text-anchor={n[2]}>{pl.data.title.replace('Национальный парк ', '')}</text> : <title>{pl.data.title}</title>}
+            </a>
+          );
+        })}
+      </svg>
+    </div>
+
+    <div class="picks">
+      {places.map((pl, i) => (
+        <a href={url(lang, `places/${slug(pl)}`)} data-pick={pl.data.region} hidden={![...good].slice(0, 4).includes(pl)}>
+          <Photo id={slug(pl)} sizes="200px" alt="" /><span>{pl.data.title.replace('Национальный парк ', '')}</span>
+        </a>
+      ))}
+      <a class="btn sun" href={`${url(lang, 'places')}?month=${now + 1}`} data-all>{d.season.all}</a>
+    </div>
+    <p class="note">{d.season.note}</p>
+  </div>
+</section>
+
+<style is:global>
+  .season { margin-top: var(--gap); padding: clamp(3.5rem, 8vw, 7.5rem) 0; background: var(--deep); color: #fff; }
+  .season .grid { display: grid; grid-template-columns: 1.1fr .9fr; grid-template-areas: 'copy map' 'picks map' 'note map'; grid-template-rows: auto auto 1fr; gap: 2rem clamp(2rem, 6vw, 6rem); }
+  .season .copy { grid-area: copy; }
+  .season .map { grid-area: map; align-self: center; }
+  .season .picks { grid-area: picks; }
+  .season .note { grid-area: note; color: #a9c5b8; font-size: 1rem; }
+  .season h2 { font-size: clamp(2rem, 5.4vw, 4.5rem); }
+  .season .lead { color: #c4d9cf; margin-top: 1.25rem; }
+  .season fieldset { display: grid; grid-template-columns: repeat(6, 1fr); gap: .4rem; margin: 2.25rem 0 0; padding: 0; border: 0; }
+  .season label { position: relative; cursor: pointer; }
+  .season label input { position: absolute; inset: 0; opacity: 0; cursor: pointer; margin: 0; width: 100%; height: 100%; }
+  .season label span { display: grid; place-items: center; min-height: 3rem; border-radius: 99px; background: #ffffff14; font-weight: 550; transition: background .25s, color .25s; }
+  .season label:hover span { background: #ffffff2b; }
+  .season label input:checked + span { background: var(--sun); color: var(--deep); }
+  .season label input:focus-visible + span { outline: 3px solid #fff; outline-offset: 2px; }
+  .season .regions { list-style: none; margin: 1.75rem 0 0; padding: 0; }
+  .season .regions li { display: grid; grid-template-columns: 1.4rem 1fr auto; align-items: center; padding: .7rem 0; border-bottom: 1px solid #ffffff1f; }
+  .season .regions b { font-weight: 550; }
+  .season .regions span { color: #c4d9cf; font-size: 1rem; }
+  .season .regions i { width: .7rem; height: .7rem; border-radius: 50%; }
+  .season [data-level='2'] { --lv: #5fd6a0; } .season [data-level='1'] { --lv: #ffc46b; } .season [data-level='0'] { --lv: #4d7f95; }
+  .season .regions i { background: var(--lv); transition: background .5s; }
+  .season svg { width: 100%; max-height: 780px; overflow: visible; }
+  .season .land { fill: #15503e; }
+  .season .edge { fill: none; stroke: #ffffff59; stroke-width: 1.2; }
+  .season svg g[data-region] { fill: var(--lv); transition: fill .6s; }
+  .season .dot .hit { fill: transparent; }
+  .season .dot .mark { fill: #fff; stroke: var(--deep); stroke-width: 3; transition: r .25s var(--ease), fill .25s; }
+  .season .dot:hover .mark, .season .dot:focus-visible .mark { r: 11px; fill: var(--sun); }
+  .season .dot[data-level='0'] { opacity: .6; }
+  .season .dot:focus-visible { outline: none; }
+  .season .dot text { fill: #fff; font: 600 19px var(--text); paint-order: stroke; stroke: #072a1fc9; stroke-width: 5px; stroke-linejoin: round; }
+  .season .picks { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+  .season .picks a:not(.btn) { display: flex; align-items: center; gap: .7rem; padding: .35rem 1.2rem .35rem .35rem; border-radius: 99px; background: #ffffff14; text-decoration: none; font-weight: 550; transition: background .2s; }
+  .season .picks a:not(.btn):hover { background: #ffffff2b; }
+  .season .picks img { width: 2.6rem; height: 2.6rem; border-radius: 50%; object-fit: cover; }
+  @media (max-width: 900px) {
+    .season .grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'copy' 'map' 'picks' 'note'; }
+    .season svg { max-height: 72vh; }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('#season')!;
+  const seasons: Record<string, number[]> = JSON.parse(root.dataset.season!), levels: string[] = JSON.parse(root.dataset.levels!);
+  const set = (m: number) => {
+    root.querySelectorAll<HTMLElement>('[data-region]').forEach((el) => {
+      const level = seasons[el.dataset.region!][m];
+      el.dataset.level = String(level);
+      const s = el.matches('li') && el.querySelector('span');
+      if (s) s.textContent = levels[level];
+    });
+    // Up to four suggestions, spread over the regions that are good this month.
+    const best = Math.max(...Object.values(seasons).map((s) => s[m]));
+    const good = [...root.querySelectorAll<HTMLElement>('[data-pick]')].filter((a) => { a.hidden = true; return seasons[a.dataset.pick!][m] === best; });
+    const byRegion = Map.groupBy ? [...Map.groupBy(good, (a) => a.dataset.pick).values()] : [good];
+    const picks: HTMLElement[] = [];
+    for (let i = 0; picks.length < 4 && i < good.length; i++) for (const g of byRegion) if (g[i] && picks.length < 4) picks.push(g[i]);
+    picks.forEach((a) => { a.hidden = false; });
+    const all = root.querySelector<HTMLAnchorElement>('[data-all]')!;
+    all.href = all.href.replace(/month=\d+/, `month=${m + 1}`);
+  };
+  const inputs = [...root.querySelectorAll<HTMLInputElement>('input[name=month]')];
+  inputs.forEach((i) => i.addEventListener('change', () => set(+i.value)));
+  inputs[new Date().getMonth()].checked = true;
+  set(new Date().getMonth());
+</script>

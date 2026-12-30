@@ -1,0 +1,150 @@
+---
+import '@fontsource-variable/onest/wght.css';
+import '@fontsource-variable/unbounded/wght.css';
+import '../styles/global.css';
+import onest from '@fontsource-variable/onest/files/onest-cyrillic-wght-normal.woff2?url';
+import unbounded from '@fontsource-variable/unbounded/files/unbounded-cyrillic-wght-normal.woff2?url';
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Icon from '../components/Icon.astro';
+import SearchDialog from '../components/SearchDialog.astro';
+import { SITE } from '../config';
+import { asset, DEFAULT_LANG, LANGS, t, url, type Lang } from '../i18n';
+
+interface Props { lang: Lang; path?: string; title?: string; description?: string; photo?: string; over?: boolean; jsonld?: object; noindex?: boolean }
+const { lang, path = '', title, description, photo = 'sigiriya', over = false, jsonld, noindex } = Astro.props;
+const d = t(lang);
+const abs = (p: string) => new URL(p, Astro.site).href;
+const files = import.meta.glob<{ default: ImageMetadata }>('/src/assets/photos/*.jpg', { eager: true });
+const og = await getImage({ src: files[`/src/assets/photos/${photo}.jpg`].default, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
+const nav = [['places', d.nav.places, 'pin'], ['routes', d.nav.routes, 'route'], ['guide', d.nav.guide, 'book'], ['plan', d.nav.plan, 'heart'], ['sos', d.nav.sos, 'sos']];
+const active = (p: string) => (path === p ? 'page' : path.startsWith(`${p}/`) ? 'true' : undefined);
+const langs = Object.keys(LANGS) as Lang[];
+const fullTitle = title ? `${title} | ${SITE.name}` : d.meta.title;
+---
+<!doctype html>
+<html lang={lang}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description ?? d.meta.description} />
+  {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={abs(url(lang, path))} />}
+  {langs.length > 1 && langs.map((l) => <link rel="alternate" hreflang={l} href={abs(url(l, path))} />)}
+  {langs.length > 1 && <link rel="alternate" hreflang="x-default" href={abs(url(DEFAULT_LANG, path))} />}
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content={SITE.name} />
+  <meta property="og:locale" content={d.og} />
+  <meta property="og:title" content={title ?? d.meta.title} />
+  <meta property="og:description" content={description ?? d.meta.description} />
+  <meta property="og:url" content={abs(url(lang, path))} />
+  <meta property="og:image" content={abs(og.src)} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#0b3b2c" />
+  <link rel="icon" href={asset('favicon.svg')} type="image/svg+xml" />
+  <link rel="preload" href={onest} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={unbounded} as="font" type="font/woff2" crossorigin />
+  <script is:inline>document.documentElement.classList.add('js');</script>
+  {jsonld && <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonld).replaceAll('<', '\\u003c')} />}
+</head>
+<body>
+  <a class="skip" href="#main">{d.nav.skip}</a>
+  <header class:list={['top', { over }]}>
+    <a class="logo" href={url(lang)} aria-label={`${SITE.name}, ${d.nav.home}`}>
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="var(--sun)"/><path d="M3 23.500C8 15 12 14.500 16 19c3.500-5.500 8-5.500 13 4.200A16 16 0 0 1 3 23.500Z" fill="var(--forest)"/></svg>
+      <span>Simply<br />Sri Lanka</span>
+    </a>
+    <nav aria-label={d.nav.menu}>
+      {nav.map(([p, label, icon]) => (
+        <a href={url(lang, p)} aria-current={active(p)} class={p}>
+          <Icon name={icon} size={22} /><span>{label}</span>{p === 'plan' && <b data-plan-count hidden></b>}
+        </a>
+      ))}
+    </nav>
+    <div class="acts">
+      {SITE.assistantUrl && <a class="ask" href={SITE.assistantUrl}>{d.assistant}</a>}
+      <button type="button" class="find" data-search aria-label={d.nav.search}><Icon name="search" size={22} /></button>
+    </div>
+  </header>
+
+  <main id="main"><slot /></main>
+
+  <footer>
+    <div class="wrap">
+      <p class="big" aria-hidden="true">Simply Sri Lanka</p>
+      <div class="cols">
+        <p>{d.footer.free}</p>
+        <nav aria-label={SITE.name}>
+          {nav.map(([p, label]) => <a href={url(lang, p)}>{label}</a>)}
+          <a href={url(lang, 'about')}>{d.about.more}</a>
+          {SITE.social.map((s) => <a href={s.url} rel="me noopener">{s.label}</a>)}
+        </nav>
+      </div>
+    </div>
+  </footer>
+  <SearchDialog lang={lang} />
+</body>
+</html>
+
+<style>
+  .top { position: fixed; z-index: 20; inset: 1rem var(--pad) auto; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; pointer-events: none; }
+  .top > * { pointer-events: auto; }
+  .logo { justify-self: start; display: flex; align-items: center; gap: .65rem; padding: .5rem 1rem .5rem .5rem; border-radius: 99px; text-decoration: none; font: 600 .78rem/1.1 var(--display); letter-spacing: -.04em; }
+  .top nav, .logo, .find, .ask { background: #ffffffe8; backdrop-filter: blur(16px) saturate(1.5); -webkit-backdrop-filter: blur(16px) saturate(1.5); box-shadow: 0 6px 28px #0b3b2c17; }
+  .top nav { display: flex; padding: .3rem; border-radius: 99px; }
+  .top nav a { position: relative; display: flex; align-items: center; min-height: 2.75rem; padding: 0 1.15rem; border-radius: 99px; text-decoration: none; font-weight: 550; font-size: 1rem; transition: background .2s; }
+  .top nav a :global(svg) { display: none; }
+  .top nav a:hover { background: var(--sand); }
+  .top nav a[aria-current] { background: var(--forest); color: #fff; }
+  .top nav a.sos { color: #b3261e; }
+  .top nav a.sos[aria-current] { background: #b3261e; color: #fff; }
+  .top nav b { margin-left: .4rem; min-width: 1.35rem; padding: 0 .35rem; border-radius: 99px; background: var(--sun); color: var(--deep); font-size: .8rem; line-height: 1.35rem; text-align: center; }
+  .acts { justify-self: end; display: flex; gap: .5rem; }
+  .find { width: 3.35rem; height: 3.35rem; border: 0; border-radius: 50%; display: grid; place-items: center; }
+  .find:hover { background: var(--sun); }
+  .ask { display: flex; align-items: center; padding: 0 1.2rem; border-radius: 99px; text-decoration: none; font-weight: 550; }
+
+  footer { margin-top: var(--gap); padding: clamp(3rem, 7vw, 6rem) 0 2.5rem; background: var(--deep); color: #dcebe3; overflow: hidden; }
+  .big { font: 500 clamp(2.1rem, 9.3vw, 9rem)/1 var(--display); letter-spacing: -.065em; white-space: nowrap; color: var(--sun); }
+  .cols { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1.5rem 3rem; margin-top: clamp(2rem, 5vw, 4rem); }
+  .cols nav { display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; }
+  .cols a { min-height: 2.4rem; display: inline-flex; align-items: center; text-underline-offset: .35em; text-decoration-color: #ffffff55; }
+  .cols a:hover { text-decoration-color: var(--sun); }
+
+  @media (max-width: 1000px) { .top { grid-template-columns: auto 1fr auto; gap: .5rem; } .top nav { justify-self: center; } .top nav a { padding: 0 .8rem; } }
+  @media (max-width: 760px) {
+    .top { display: flex; justify-content: space-between; inset: .75rem .9rem auto; }
+    .top nav { justify-self: stretch; position: fixed; z-index: 21; inset: auto .6rem calc(.6rem + env(safe-area-inset-bottom)); padding: .3rem; border-radius: 24px; justify-content: space-between; box-shadow: 0 8px 34px #0b3b2c38; }
+    .top nav a { flex: 1; flex-direction: column; justify-content: center; gap: .15rem; min-height: 3.35rem; padding: 0 .1rem; border-radius: 19px; font-size: .75rem; white-space: nowrap; }
+    .top nav a :global(svg) { display: block; }
+    .top nav b { position: absolute; top: .15rem; left: 54%; margin: 0; }
+    footer { margin-bottom: -5rem; padding-bottom: 7.5rem; }
+  }
+</style>
+
+<script>
+  import { read, write } from '../lib/plan';
+
+  const paint = (ids: string[]) => {
+    document.querySelectorAll<HTMLButtonElement>('[data-save]').forEach((b) => {
+      const on = ids.includes(b.dataset.save!);
+      b.setAttribute('aria-pressed', String(on));
+      const s = b.querySelector<HTMLElement>('span');
+      if (s) s.textContent = on ? s.dataset.on! : s.dataset.off!;
+    });
+    document.querySelectorAll<HTMLElement>('[data-plan-count]').forEach((c) => { c.textContent = String(ids.length); c.hidden = !ids.length; });
+  };
+  paint(read());
+  document.addEventListener('plan', (e) => paint((e as CustomEvent<string[]>).detail));
+  addEventListener('storage', () => write(read()));
+  addEventListener('pageshow', (e) => { if (e.persisted) write(read()); });
+  document.addEventListener('click', (e) => {
+    const b = (e.target as Element).closest<HTMLButtonElement>('[data-save]');
+    if (!b) return;
+    const ids = read(), id = b.dataset.save!;
+    write(ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]);
+  });
+
+  const seen = new IntersectionObserver((list) => list.forEach((x) => { if (x.isIntersecting) { x.target.classList.add('in'); seen.unobserve(x.target); } }), { rootMargin: '0px 0px -8% 0px' });
+  document.querySelectorAll('.reveal').forEach((el) => seen.observe(el));
+</script>

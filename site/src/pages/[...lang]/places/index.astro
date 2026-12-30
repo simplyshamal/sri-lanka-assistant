@@ -1,0 +1,66 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PlaceCard from '../../../components/PlaceCard.astro';
+import { langPaths, t, type Lang } from '../../../i18n';
+import { getPlaces } from '../../../lib/content';
+import { monthsFor, TYPES } from '../../../lib/taxonomy';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const d = t(lang);
+const places = await getPlaces(lang);
+---
+<Base lang={lang} path="places" title={d.places.title} description={d.places.lead} photo="mirissa">
+  <div class="wrap page-top">
+    <div class="head"><h1>{d.places.title}</h1><p class="lead">{d.places.lead}</p></div>
+    <div class="filters">
+      <div class="chips" role="group" aria-label={d.places.type}>
+        <button type="button" class="chip" data-type="" aria-pressed="true">{d.places.any}</button>
+        {TYPES.map((x) => <button type="button" class="chip" data-type={x} aria-pressed="false">{d.types[x]}</button>)}
+      </div>
+      <label class="month"><span class="sr">{d.places.month}</span>
+        <select><option value="">{d.places.anyMonth}</option>{d.months.map((m, i) => <option value={i + 1}>{m}</option>)}</select>
+      </label>
+    </div>
+    <p class="count" role="status">{d.places.found} <b>{places.length}</b></p>
+    <div class="list">
+      {places.map((p) => <PlaceCard place={p} lang={lang} sizes="(max-width: 560px) 100vw, (max-width: 1000px) 50vw, 25vw" data-types={p.data.types.join(' ')} data-good={monthsFor(p.data.region).join(' ')} />)}
+    </div>
+    <div class="none" hidden><p>{d.places.none}</p><button type="button" class="btn ghost">{d.places.reset}</button></div>
+  </div>
+</Base>
+<style>
+  .filters { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem 2rem; }
+  select { appearance: none; min-height: 2.75rem; padding: .45rem 2.8rem .45rem 1.2rem; border: 0; border-radius: 99px; color: var(--ink); font: inherit; font-weight: 550; cursor: pointer; background: var(--sand) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%2310261e' stroke-width='2'%3E%3Cpath d='m1.500 1.500 5.500 5.500 5.500-5.500'/%3E%3C/svg%3E") no-repeat right 1.2rem center; }
+  .count { margin: 1.75rem 0 1.25rem; color: var(--soft); } .count b { color: var(--ink); }
+  .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 2.5rem 1.25rem; }
+  .list :global(.pic) { flex: none; }
+  .none { padding: 2.5rem; border-radius: var(--r); background: var(--sand); display: grid; gap: 1.25rem; justify-items: start; } .none .btn { background: #fff; }
+  @media (max-width: 760px) {
+    .filters { flex-direction: column; }
+    .chips { flex-wrap: nowrap; overflow-x: auto; width: calc(100% + 2 * var(--pad)); margin-inline: calc(var(--pad) * -1); padding: .3rem var(--pad); scrollbar-width: none; } .chip { flex: none; }
+    .list :global(.pic) { aspect-ratio: 4 / 3; }
+  }
+</style>
+<script>
+  const chips = [...document.querySelectorAll<HTMLButtonElement>('[data-type]')], select = document.querySelector('select')!;
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-types]')], none = document.querySelector<HTMLElement>('.none')!, count = document.querySelector('.count b')!;
+  const q = new URLSearchParams(location.search);
+  let type = chips.some((c) => c.dataset.type === q.get('type')) ? q.get('type')! : '';
+  select.value = q.get('month') ?? '';
+  if (select.selectedIndex < 0) select.value = '';
+  const apply = () => {
+    let n = 0;
+    for (const c of cards) {
+      const ok = (!type || c.dataset.types!.split(' ').includes(type)) && (!select.value || c.dataset.good!.split(' ').includes(select.value));
+      c.hidden = !ok; if (ok) n++;
+    }
+    chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.type === type)));
+    count.textContent = String(n); none.hidden = n > 0;
+    const p = new URLSearchParams(); if (type) p.set('type', type); if (select.value) p.set('month', select.value);
+    history.replaceState(null, '', p.size ? `?${p}` : location.pathname);
+  };
+  chips.forEach((c) => c.addEventListener('click', () => { type = c.dataset.type!; apply(); }));
+  select.addEventListener('change', apply);
+  none.querySelector('button')!.addEventListener('click', () => { type = ''; select.value = ''; apply(); });
+  apply();
+</script>

@@ -1,0 +1,73 @@
+---
+import Icon from './Icon.astro';
+import { t, url, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = t(lang);
+---
+<dialog id="search" aria-label={d.nav.search} data-index={`${url(lang)}search.json`} data-labels={JSON.stringify(d.search)}>
+  <form method="dialog">
+    <Icon name="search" />
+    <label class="sr" for="q">{d.nav.search}</label>
+    <input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder={d.search.placeholder} />
+    <button type="submit" value="close" aria-label={d.nav.close} formnovalidate><Icon name="close" /></button>
+  </form>
+  <ul></ul>
+  <p role="status"></p>
+</dialog>
+<style is:global>
+  #search { width: min(44rem, calc(100vw - 1.5rem)); max-height: min(38rem, calc(100dvh - 3rem)); margin: 6vh auto auto; padding: 0; border: 0; border-radius: var(--r); background: #fff; color: var(--ink); overflow: auto; box-shadow: 0 30px 90px #072a1f66; }
+  #search::backdrop { background: #072a1fa6; backdrop-filter: blur(6px); }
+  #search[open] { animation: rise .35s var(--ease); }
+  @keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+  #search form { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: .8rem; padding: .9rem 1rem .9rem 1.4rem; background: #fff; border-bottom: 1px solid var(--line); }
+  #search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font-size: 1.2rem; padding: .5rem 0; }
+  #search input::-webkit-search-cancel-button { display: none; }
+  #search form button { width: 2.9rem; height: 2.9rem; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--sand); }
+  #search ul { list-style: none; margin: 0; padding: .6rem; }
+  #search li a { display: grid; grid-template-columns: 1fr auto; gap: 0 1rem; padding: .8rem .9rem; border-radius: 18px; text-decoration: none; }
+  #search li a:hover, #search li a:focus-visible { background: var(--sand); }
+  #search li b { font-weight: 600; }
+  #search li small { font-size: .9rem; color: var(--sun-ink); }
+  #search li span { grid-column: 1 / -1; color: var(--soft); font-size: 1rem; }
+  #search p:not(:empty) { padding: .5rem 1.5rem 1.75rem; color: var(--soft); }
+</style>
+<script>
+  import { search, type Item } from '../lib/search';
+  const dlg = document.querySelector<HTMLDialogElement>('#search')!;
+  const input = dlg.querySelector('input')!, list = dlg.querySelector('ul')!, note = dlg.querySelector('p')!;
+  const labels = JSON.parse(dlg.dataset.labels!);
+  let items: Item[] | undefined;
+
+  const show = () => {
+    const q = input.value.trim();
+    const found = !items ? [] : q.length > 1 ? search(items, q) : items.filter((x) => x.type === 'place').slice(0, 5);
+    list.replaceChildren(...found.map((x) => {
+      const li = document.createElement('li'), a = document.createElement('a');
+      a.href = x.url;
+      for (const [tag, text] of [['b', x.title], ['small', labels[x.type]], ['span', x.text]] as const) {
+        const el = document.createElement(tag); el.textContent = text; a.append(el);
+      }
+      li.append(a);
+      return li;
+    }));
+    note.textContent = items && q.length > 1 && !found.length ? labels.none : '';
+  };
+  const open = async (q = '') => {
+    input.value = q;
+    if (!dlg.open) dlg.showModal();
+    input.focus();
+    try { items ??= await (await fetch(dlg.dataset.index!)).json(); } catch { note.textContent = labels.none; }
+    show();
+  };
+  input.addEventListener('input', show);
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); list.querySelector('a')?.click(); }
+    if (e.key === 'ArrowDown') { e.preventDefault(); list.querySelector('a')?.focus(); }
+  });
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  document.addEventListener('click', (e) => { if ((e.target as Element).closest('[data-search]')) open(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === '/' && !dlg.open && !(e.target as Element).closest('input, textarea, select')) { e.preventDefault(); open(); }
+  });
+</script>

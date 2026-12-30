@@ -1,0 +1,47 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import PlaceCard from '../../components/PlaceCard.astro';
+import { langPaths, t, url, type Lang } from '../../i18n';
+import { getPlaces, slug } from '../../lib/content';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const d = t(lang), places = await getPlaces(lang);
+---
+<Base lang={lang} path="plan" title={d.plan.title} description={d.plan.lead} noindex>
+  <div class="wrap page-top">
+    <div class="head"><h1>{d.plan.title}</h1><p class="lead">{d.plan.lead}</p></div>
+    <div class="empty" data-empty><Icon name="heart" size={44} /><h2>{d.plan.empty}</h2><p>{d.plan.emptyText}</p><a class="btn" href={url(lang, 'places')}>{d.plan.go}</a></div>
+    <div data-full hidden>
+      <div class="acts"><a class="btn sun" data-route target="_blank" rel="noopener"><Icon name="route" />{d.plan.route}</a><button type="button" class="btn ghost" data-copy data-done={d.plan.copied}>{d.plan.share}</button><button type="button" class="btn ghost" data-clear>{d.plan.clear}</button></div>
+      <div class="list">{places.map((p) => <PlaceCard place={p} lang={lang} hidden sizes="(max-width: 560px) 100vw, 25vw" data-id={slug(p)} data-at={`${p.data.lat},${p.data.lon}`} data-name={p.data.title} />)}</div>
+    </div>
+  </div>
+</Base>
+<style>
+  .empty { display: grid; justify-items: start; gap: .9rem; padding: clamp(2rem, 6vw, 5rem); border-radius: calc(var(--r) + 8px); background: var(--sand); } .empty > :global(svg) { color: var(--sun-ink); } .empty h2 { font-size: clamp(1.4rem, 3vw, 2.25rem); } .empty p { color: var(--soft); } .empty .btn { margin-top: .75rem; }
+  .acts { display: flex; flex-wrap: wrap; gap: .6rem; margin-bottom: 2.25rem; } .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 2.5rem 1.25rem; } .list :global(.pic) { flex: none; }
+  @media (max-width: 760px) { .acts .btn { width: 100%; } .list :global(.pic) { aspect-ratio: 4 / 3; } }
+</style>
+<script>
+  import { read, write } from '../../lib/plan';
+  const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-id]')], list = $('.list');
+  const saved = () => read().map((id) => cards.find((c) => c.dataset.id === id)).filter((c) => !!c);
+  const draw = () => {
+    const mine = saved();
+    cards.forEach((c) => { c.hidden = !mine.includes(c); });
+    list.append(...mine);
+    $('[data-empty]').hidden = mine.length > 0; $('[data-full]').hidden = !mine.length;
+    // Google Maps links take a limited number of stops, so a longer plan opens with its first ten.
+    $<HTMLAnchorElement>('[data-route]').href = `https://www.google.com/maps/dir/${mine.slice(0, 10).map((c) => c.dataset.at).join('/')}`;
+  };
+  draw();
+  document.addEventListener('plan', draw);
+  $('[data-clear]').addEventListener('click', () => write([]));
+  const copy = $('[data-copy]'), label = copy.textContent;
+  copy.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(saved().map((c, i) => `${i + 1}. ${c.dataset.name}: ${c.querySelector('a')!.href}`).join('\n')); } catch { return; }
+    copy.textContent = copy.dataset.done!; setTimeout(() => { copy.textContent = label; }, 2500);
+  });
+</script>

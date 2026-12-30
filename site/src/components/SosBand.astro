@@ -1,0 +1,23 @@
+---
+import Icon from './Icon.astro';
+import { SOS } from '../config';
+import { t, url, type Lang } from '../i18n';
+const { lang } = Astro.props as { lang: Lang };
+const d = t(lang);
+---
+<section class="wrap section" id="here">
+  <div class="band reveal">
+    <div><h2>{d.sos.band}</h2><p>{d.sos.bandText}</p><a class="btn" href={url(lang, 'sos')}><Icon name="sos" />{d.sos.open}</a></div>
+    <ul>{SOS.filter((s) => s.main).map((s) => <li><a href={`tel:${s.tel}`}><b>{s.show}</b>{d.sos.contacts[s.key]}</a></li>)}</ul>
+  </div>
+</section>
+<style>
+  .band { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem clamp(2rem, 6vw, 6rem); padding: clamp(1.75rem, 5vw, 4.5rem); border-radius: calc(var(--r) + 8px); background: var(--sun); color: var(--deep); }
+  .band h2 { font-size: clamp(1.6rem, 3.3vw, 2.75rem); }
+  .band p { margin: 1rem 0 1.75rem; font-size: 1.15rem; max-width: 26rem; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+  li a { display: flex; flex-direction: column; justify-content: space-between; gap: 1rem; height: 100%; min-height: 8rem; padding: 1.2rem; border-radius: 22px; background: #ffffff47; text-decoration: none; line-height: 1.3; transition: background .2s; }
+  li a:hover { background: #fff; }
+  li b { font: 500 clamp(1.5rem, 3vw, 2.4rem)/1 var(--display); letter-spacing: -.05em; }
+  @media (max-width: 760px) { .band { grid-template-columns: 1fr; } }
+</style>

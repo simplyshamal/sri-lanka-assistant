@@ -1,0 +1,23 @@
+---
+import Base from '../../layouts/Base.astro';
+import { SOS } from '../../config';
+import { langPaths, t, type Lang } from '../../i18n';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const d = t(lang);
+---
+<Base lang={lang} path="sos" title={d.sos.title} description={d.sos.lead}>
+  <div class="wrap page-top">
+    <div class="head"><h1>{d.sos.title}</h1><p class="lead">{d.sos.lead}</p></div>
+    <ul class="nums">{SOS.map((s) => <li class:list={{ main: s.main }}><a href={`tel:${s.tel}`}><b>{s.show}</b><span>{d.sos.contacts[s.key]}</span></a></li>)}</ul>
+    <p class="note">{d.sos.address}. {d.sos.checked}</p>
+    <div class="steps">{d.sos.steps.map((s) => <section class="prose"><h2>{s.title}</h2><ol>{s.items.map((x) => <li>{x}</li>)}</ol></section>)}</div>
+  </div>
+</Base>
+<style>
+  .nums { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(12, 1fr); gap: .75rem; } .nums li { grid-column: span 4; } .nums .main { grid-column: span 3; }
+  .nums a { display: flex; flex-direction: column; justify-content: space-between; gap: 1rem; height: 100%; padding: 1.4rem; border-radius: 24px; background: var(--sand); text-decoration: none; transition: background .2s; } .nums a:hover { background: var(--line); }
+  .nums b { font: 500 1.25rem/1.1 var(--display); letter-spacing: -.05em; white-space: nowrap; } .main a { min-height: 11rem; background: #b3261e; color: #fff; } .main a:hover { background: #8f1c15; } .main b { font-size: clamp(2rem, 4.2vw, 3.5rem); }
+  .note { margin-top: 1.25rem; color: var(--soft); } .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 2.5rem 3.5rem; margin-top: clamp(3rem, 6vw, 5rem); } .steps h2 { margin-top: 0; } .steps ol { margin-top: 1rem; }
+  @media (max-width: 900px) { .nums .main { grid-column: span 6; } .nums li { grid-column: span 12; } .main a { min-height: 8.5rem; } }
+</style>

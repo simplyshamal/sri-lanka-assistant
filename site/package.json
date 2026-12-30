@@ -1,0 +1,21 @@
+{
+  "name": "simply-sri-lanka",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "^6.0.0",
+    "@fontsource-variable/onest": "^6.0.2",
+    "@fontsource-variable/unbounded": "^6.0.2",
+    "astro": "^7.5.5"
+  }
+}

@@ -1,0 +1,19 @@
+---
+import Base from '../../layouts/Base.astro';
+import photos from '../../data/photos.json';
+import { langPaths, t, type Lang } from '../../i18n';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const d = t(lang);
+---
+<Base lang={lang} path="about" title={d.about.title} description={d.about.text[0]}>
+  <div class="wrap page-top narrow">
+    <h1>{d.about.title}</h1>
+    <div class="prose">{d.about.text.map((x) => <p>{x}</p>)}<h2>{d.about.how}</h2>{d.about.howText.map((x) => <p>{x}</p>)}<h2>{d.about.photos}</h2><p>{d.about.photosText}</p></div>
+    <ul>{Object.values(photos).map((p) => <li><a href={p.source} rel="noopener">{p.alt}</a><span>{p.author}, <a href={p.licenseUrl} rel="license noopener">{p.license}</a></span></li>)}</ul>
+  </div>
+</Base>
+<style>
+  .prose { max-width: 42rem; margin-top: 2rem; } ul { list-style: none; margin: 2rem 0 0; padding: 0; } li { display: grid; grid-template-columns: 1fr 1fr; gap: .2rem 2rem; padding: .8rem 0; border-top: 1px solid var(--line); font-size: 1rem; } li span { color: var(--soft); overflow-wrap: anywhere; } a { text-underline-offset: .25em; }
+  @media (max-width: 760px) { li { grid-template-columns: 1fr; } }
+</style>

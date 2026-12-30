@@ -1,0 +1,16 @@
+---
+import Base from '../../../layouts/Base.astro';
+import RouteCard from '../../../components/RouteCard.astro';
+import { langPaths, t, type Lang } from '../../../i18n';
+import { getPlaces, getRoutes } from '../../../lib/content';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const d = t(lang), places = await getPlaces(lang);
+---
+<Base lang={lang} path="routes" title={d.routes.title} description={d.routes.lead} photo="ella">
+  <div class="wrap page-top">
+    <div class="head"><h1>{d.routes.title}</h1><p class="lead">{d.routes.lead}</p></div>
+    <div class="list">{getRoutes(lang).map((r) => <RouteCard route={r} lang={lang} places={places} />)}</div>
+  </div>
+</Base>
+<style>.list { display: grid; gap: 1.25rem; }</style>

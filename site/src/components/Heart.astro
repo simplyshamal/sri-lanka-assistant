@@ -1,0 +1,18 @@
+---
+import Icon from './Icon.astro';
+import type { Dict } from '../i18n';
+interface Props { id: string; title: string; d: Dict; wide?: boolean }
+const { id, title, d, wide } = Astro.props;
+---
+<button type="button" class:list={['heart', { wide }]} data-save={id} aria-pressed="false" aria-label={`${d.places.save}: ${title}`}>
+  <Icon name="heart" size={22} />{wide && <span data-on={d.places.saved} data-off={d.places.save}>{d.places.save}</span>}
+</button>
+<style is:global>
+  .heart { display: grid; place-items: center; width: 2.9rem; height: 2.9rem; border: 0; border-radius: 50%; background: #fffffff0; color: var(--ink); transition: transform .3s var(--ease), background .2s; }
+  .heart:hover { transform: scale(1.08); }
+  .heart[aria-pressed='true'] svg { fill: var(--sun); stroke: var(--sun); animation: pop .45s var(--ease); }
+  .heart.wide { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; width: auto; min-height: 3.1rem; padding: .7rem 1.5rem; border-radius: 99px; background: var(--sun); color: var(--deep); font-weight: 550; }
+  .heart.wide:hover { transform: none; background: #ffa566; }
+  .heart.wide[aria-pressed='true'] svg { fill: var(--deep); stroke: var(--deep); }
+  @keyframes pop { 40% { transform: scale(1.35); } }
+</style>

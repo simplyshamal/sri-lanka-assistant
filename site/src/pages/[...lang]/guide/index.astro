@@ -1,0 +1,22 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Icon from '../../../components/Icon.astro';
+import { langPaths, t, url, type Lang } from '../../../i18n';
+import { getGuides, slug } from '../../../lib/content';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const d = t(lang), guides = await getGuides(lang);
+---
+<Base lang={lang} path="guide" title={d.guide.title} description={d.guide.lead} photo="colombo">
+  <div class="wrap page-top">
+    <div class="head"><h1>{d.guide.title}</h1><p class="lead">{d.guide.lead}</p></div>
+    <ul>{guides.map((g) => <li><a href={url(lang, `guide/${slug(g)}`)}><Icon name={g.data.icon} size={34} /><h2>{g.data.title}</h2><p>{g.data.tagline}</p></a></li>)}</ul>
+  </div>
+</Base>
+<style>
+  ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 1rem; }
+  a { display: flex; flex-direction: column; height: 100%; min-height: 15rem; padding: 1.75rem; border-radius: var(--r); background: var(--sand); text-decoration: none; transition: background .3s, color .3s; }
+  a :global(svg) { margin-bottom: auto; color: var(--leaf); } h2 { font-size: 1.35rem; margin-top: 2rem; } p { margin-top: .5rem; color: var(--soft); }
+  a:hover { background: var(--forest); color: #fff; } a:hover p { color: #cfe3d9; } a:hover :global(svg) { color: var(--sun); }
+  @media (max-width: 760px) { a { min-height: 0; } h2 { margin-top: 1.25rem; } }
+</style>

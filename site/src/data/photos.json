@@ -1,0 +1,186 @@
+{
+ "hero": {
+  "alt": "Вид сверху на побережье Мириссы: пляж, пальмы и бирюзовый океан",
+  "focus": "55% 45%",
+  "author": "dronepicr",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Mirissa_beach_aerial_(29448581263).jpg"
+ },
+ "sigiriya": {
+  "alt": "Скала Сигирия среди джунглей, вид сверху",
+  "focus": "50% 60%",
+  "author": "dronepicr",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Sigiriya_lion_rock_aerial_(29448590113).jpg"
+ },
+ "ella": {
+  "alt": "Синий поезд идёт по мосту Девяти арок среди зелёных холмов",
+  "focus": "62% 60%",
+  "author": "A.Savin",
+  "license": "Free Art License",
+  "licenseUrl": "https://artlibre.org/licence/lal/en",
+  "source": "https://commons.wikimedia.org/wiki/File:SL_Demodara_near_Ella_asv2020-01_img02.jpg"
+ },
+ "kandy": {
+  "alt": "Белая стена и башня Храма Зуба Будды у воды в Канди",
+  "focus": "55% 50%",
+  "author": "A.Savin",
+  "license": "Free Art License",
+  "licenseUrl": "https://artlibre.org/licence/lal/en",
+  "source": "https://commons.wikimedia.org/wiki/File:SL_Kandy_asv2020-01_img34_Sacred_Tooth_Temple.jpg"
+ },
+ "mirissa": {
+  "alt": "Пальмы на Кокосовом холме в Мириссе",
+  "focus": "50% 70%",
+  "author": "Sergei Gussev",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Coconut_Tree_Hill,_Sri_Lanka.jpg"
+ },
+ "galle": {
+  "alt": "Тропа по стене форта Галле к океану",
+  "focus": "70% 50%",
+  "author": "A.Savin",
+  "license": "Free Art License",
+  "licenseUrl": "https://artlibre.org/licence/lal/en",
+  "source": "https://commons.wikimedia.org/wiki/File:SL_Galle_Fort_asv2020-01_img20.jpg"
+ },
+ "yala": {
+  "alt": "Леопард сидит в сухой траве в парке Яла",
+  "focus": "50% 35%",
+  "author": "Charles J. Sharp",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Sri_Lankan_leopard_(Panthera_pardus_kotiya)_male.jpg"
+ },
+ "nuwara-eliya": {
+  "alt": "Чайные плантации на холмах округа Нувара-Элия",
+  "focus": "50% 50%",
+  "author": "A.Savin",
+  "license": "Free Art License",
+  "licenseUrl": "https://artlibre.org/licence/lal/en",
+  "source": "https://commons.wikimedia.org/wiki/File:SL_NuwaraEDistrict_asv2020-01_img01_Labukele_tea_field.jpg"
+ },
+ "anuradhapura": {
+  "alt": "Белая ступа Руванвелисая в Анурадхапуре",
+  "focus": "50% 50%",
+  "author": "A.Savin",
+  "license": "Free Art License",
+  "licenseUrl": "https://artlibre.org/licence/lal/en",
+  "source": "https://commons.wikimedia.org/wiki/File:SL_Anuradhapura_asv2020-01_img11_Ruwanwelisaya_Stupa.jpg"
+ },
+ "unawatuna": {
+  "alt": "Бухта Унаватуны с пальмами, вид с холма",
+  "focus": "60% 50%",
+  "author": "Kondephy",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Unawatuna_Beach_from_above.jpg"
+ },
+ "weligama": {
+  "alt": "Рыбаки на шестах в прибое на южном берегу",
+  "focus": "35% 45%",
+  "author": "Jakub Hałun",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Fishermen_practicing_traditional_stilt_fishing_near_Galle,_southern_Sri_Lanka,_20260207_1420_9467.jpg"
+ },
+ "hikkaduwa": {
+  "alt": "Волны и риф у пляжа Хиккадувы, вид сверху",
+  "focus": "50% 40%",
+  "author": "Rovin Shanila",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Hikkaduwa_Beach_Waves.jpg"
+ },
+ "negombo": {
+  "alt": "Лодка под парусом на пляже Негомбо",
+  "focus": "50% 60%",
+  "author": "Cwij66",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Fishing_boat_in_Negombo.jpg"
+ },
+ "colombo": {
+  "alt": "Красно-белая мечеть Джами Уль-Альфар в Коломбо",
+  "focus": "60% 45%",
+  "author": "A.Savin",
+  "license": "Free Art License",
+  "licenseUrl": "https://artlibre.org/licence/lal/en",
+  "source": "https://commons.wikimedia.org/wiki/File:SL_Colombo_asv2020-01_img22_Jami_Ul-Alfar_Mosque.jpg"
+ },
+ "jaffna": {
+  "alt": "Храм Наллур Кандасвами в Джафне",
+  "focus": "45% 50%",
+  "author": "Eleleleven",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Nallur-Kandaswamy-Tempel_(25467481736).jpg"
+ },
+ "horton-plains": {
+  "alt": "Обрыв на плато Хортон и долина внизу",
+  "focus": "50% 40%",
+  "author": "A.Savin",
+  "license": "Free Art License",
+  "licenseUrl": "https://artlibre.org/licence/lal/en",
+  "source": "https://commons.wikimedia.org/wiki/File:SL_Horton_Plains_NP_asv2020-01_img16.jpg"
+ },
+ "arugam-bay": {
+  "alt": "Рыбацкие лодки на пляже Аругам-Бей, вид сверху",
+  "focus": "55% 55%",
+  "author": "Dennis Sylvester Hurd",
+  "license": "CC0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "source": "https://commons.wikimedia.org/wiki/File:Beach_of_Arugam_Bay.jpg"
+ },
+ "trincomalee": {
+  "alt": "Пустой песчаный пляж Нилавели",
+  "focus": "60% 40%",
+  "author": "David Stanley",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Nilaveli_Beach_(31254637808).jpg"
+ },
+ "dambulla": {
+  "alt": "Ряд статуй Будды в пещерном храме Дамбуллы",
+  "focus": "65% 40%",
+  "author": "Himalka",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Dambulla_Cave_Temple_1.jpg"
+ },
+ "udawalawe": {
+  "alt": "Слон в зелёных зарослях парка Удавалаве",
+  "focus": "50% 60%",
+  "author": "Ji-Elle",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:El%C3%A9phant-Uda_Walawe_National_Park_(6).jpg"
+ },
+ "polonnaruwa": {
+  "alt": "Каменная лестница храма Ватадаге в Полоннаруве",
+  "focus": "50% 40%",
+  "author": "Philip Nalangan",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Vatadage_Polonnaruwa_1.jpg"
+ },
+ "bentota": {
+  "alt": "Храм на острове Котдува посреди реки Маду",
+  "focus": "50% 30%",
+  "author": "Christian Löhner",
+  "license": "CC0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "source": "https://commons.wikimedia.org/wiki/File:Kothduwa_Temple,_Sri_Lanka_2015_(Unsplash).jpg"
+ },
+ "adams-peak": {
+  "alt": "Туманные склоны горы Шри-Пада, Пик Адама",
+  "focus": "70% 50%",
+  "author": "Vyacheslav Argenberg, vascoplanet.com",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Sri_Lanka,_Slopes_of_misty_Sri_Pada_mountain.jpg"
+ }
+}

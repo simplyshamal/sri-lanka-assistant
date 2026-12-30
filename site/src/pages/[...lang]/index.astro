@@ -1,0 +1,120 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import Photo from '../../components/Photo.astro';
+import PlaceCard from '../../components/PlaceCard.astro';
+import RouteCard from '../../components/RouteCard.astro';
+import Season from '../../components/Season.astro';
+import SosBand from '../../components/SosBand.astro';
+import { SITE } from '../../config';
+import { langPaths, t, url, type Lang } from '../../i18n';
+import { getGuides, getPlaces, getRoutes, slug } from '../../lib/content';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const d = t(lang);
+const places = await getPlaces(lang), guides = await getGuides(lang), routes = getRoutes(lang);
+const top = places.slice(0, 7);
+const jsonld = { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, inLanguage: lang, url: new URL(url(lang), Astro.site).href, description: d.meta.description };
+---
+<Base lang={lang} over photo="hero" jsonld={jsonld}>
+  <section class="hero">
+    <Photo id="hero" eager sizes="100vw" />
+    <div class="inner">
+      <h1>{d.hero.title}</h1>
+      <div class="side">
+        <p>{d.hero.lead}</p>
+        <button type="button" class="ask" data-search><span>{d.hero.search}</span><i><Icon name="search" /></i></button>
+        <div class="ways"><a href="#season">{d.hero.planning}</a><a href="#here">{d.hero.here}</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap now" aria-label={d.now.title}>
+    {d.now.items.map((n) => <a href={url(lang, n.to)}><b>{n.title}</b><span>{n.text}</span><Icon name="arrow" /></a>)}
+  </section>
+
+  <Season lang={lang} places={places} />
+
+  <section class="wrap section">
+    <div class="head split"><h2>{d.places.title}</h2><a class="more" href={url(lang, 'places')}>{d.places.all}</a></div>
+    <div class="bento">
+      {top.map((p, i) => <PlaceCard place={p} lang={lang} class={`reveal b${i}`} sizes={i === 0 ? '(max-width: 760px) 80vw, 50vw' : '(max-width: 760px) 80vw, 25vw'} />)}
+    </div>
+  </section>
+
+  <section class="wrap section">
+    <div class="head split"><h2>{d.routes.title}</h2><a class="more" href={url(lang, 'routes')}>{d.routes.all}</a></div>
+    <div class="routes">{routes.map((r) => <RouteCard route={r} lang={lang} places={places} />)}</div>
+  </section>
+
+  <section class="wrap section know">
+    <div class="head"><h2>{d.guide.title}</h2><p class="lead">{d.guide.lead}</p></div>
+    <ul>
+      {guides.map((g) => <li><a href={url(lang, `guide/${slug(g)}`)}><Icon name={g.data.icon} size={28} /><span><b>{g.data.title}</b>{g.data.tagline}</span><Icon name="arrow" /></a></li>)}
+    </ul>
+  </section>
+
+  <SosBand lang={lang} />
+
+  <section class="wrap section about">
+    <div class="pic"><Photo id="nuwara-eliya" sizes="(max-width: 760px) 100vw, 40vw" /></div>
+    <div><h2>{d.about.title}</h2>{d.about.text.map((x) => <p>{x}</p>)}<a class="btn ghost" href={url(lang, 'about')}>{d.about.more}</a></div>
+  </section>
+</Base>
+
+<style>
+  .hero { position: relative; display: flex; align-items: flex-end; min-height: min(100svh, 1000px); color: #fff; overflow: hidden; background: var(--deep); }
+  .hero > :global(picture) { position: absolute; inset: 0; }
+  .hero > :global(picture img) { width: 100%; height: 100%; object-fit: cover; animation: drift 14s var(--ease) both; }
+  @keyframes drift { from { transform: scale(1.12); } }
+  .hero::after { content: ''; position: absolute; inset: 30% 0 0; background: linear-gradient(transparent, #052218b8 60%, #052218e6); }
+  .inner { position: relative; z-index: 1; width: 100%; max-width: 1440px; margin-inline: auto; padding: 8rem var(--pad) clamp(2rem, 4.5vw, 4rem); display: grid; grid-template-columns: 1.35fr 1fr; gap: 1.75rem clamp(2rem, 5vw, 5rem); align-items: end; }
+  .inner h1 { font-size: clamp(2.15rem, 6vw, 5.5rem); line-height: 1; animation: up 1s .1s var(--ease) both; }
+  .side { animation: up 1s .25s var(--ease) both; }
+  @keyframes up { from { opacity: 0; transform: translateY(36px); } }
+  .side p { font-size: clamp(1.05rem, 1.5vw, 1.25rem); line-height: 1.45; }
+  .ask { display: flex; align-items: center; justify-content: space-between; width: 100%; margin-top: 1.25rem; padding: .4rem .4rem .4rem 1.5rem; border: 0; border-radius: 99px; background: #fff; color: var(--soft); text-align: left; }
+  .ask i { display: grid; place-items: center; flex: none; width: 3.1rem; height: 3.1rem; border-radius: 50%; background: var(--sun); color: var(--deep); transition: transform .3s var(--ease); }
+  .ask:hover i { transform: scale(1.07); }
+  .ways { display: flex; flex-wrap: wrap; gap: .2rem 1.5rem; margin-top: .75rem; }
+  .ways a { min-height: 2.75rem; display: inline-flex; align-items: center; font-weight: 550; text-underline-offset: .4em; text-decoration-thickness: 1px; }
+  .ways a:hover { text-decoration-color: var(--sun); text-decoration-thickness: 2px; }
+
+  .now { display: grid; grid-template-columns: repeat(3, 1fr); padding-block: clamp(1rem, 2.5vw, 2rem); }
+  .now a { position: relative; padding: 1.25rem 3rem 1.25rem 0; text-decoration: none; }
+  .now a + a { padding-left: 2rem; border-left: 1px solid var(--line); }
+  .now b { display: block; font-size: 1.2rem; font-weight: 600; } .now span { color: var(--soft); font-size: 1rem; line-height: 1.45; display: block; }
+  .now a :global(svg) { position: absolute; right: 1.25rem; top: 1.4rem; color: var(--sun-ink); transition: transform .3s var(--ease); }
+  .now a:hover :global(svg) { transform: translateX(5px); }
+  .now + :global(.season) { margin-top: 1rem; }
+
+  .bento { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.25rem 1.25rem; }
+  .bento :global(.b0) { grid-column: span 2; grid-row: span 2; }
+  .bento :global(.b0 .pic) { aspect-ratio: auto; }
+  .bento :global(.b0 h3) { font-size: clamp(1.3rem, 2.4vw, 2rem); }
+  .bento :global(.b5), .bento :global(.b6) { grid-column: span 2; }
+  .bento :global(.b5 .pic), .bento :global(.b6 .pic) { aspect-ratio: 16 / 10; }
+  .routes { display: grid; gap: 1.25rem; }
+
+  .know { display: grid; grid-template-columns: 1fr 1.6fr; gap: 1rem clamp(2rem, 6vw, 6rem); }
+  .know .head { align-content: start; }
+  .know ul { list-style: none; margin: 0; padding: 0; }
+  .know li a { display: grid; grid-template-columns: 2.6rem 1fr auto; align-items: center; gap: 1rem; padding: 1.2rem 0; border-bottom: 1px solid var(--line); text-decoration: none; transition: padding .35s var(--ease); }
+  .know li a:hover { padding-left: .9rem; }
+  .know li a > :global(svg:first-child) { color: var(--leaf); } .know li a > :global(svg:last-child) { color: var(--sun-ink); }
+  .know b { display: block; color: var(--ink); font: 500 1.15rem/1.3 var(--display); letter-spacing: -.035em; } .know span { color: var(--soft); }
+
+  .about { display: grid; grid-template-columns: 1fr 1.2fr; gap: 2rem clamp(2rem, 6vw, 6rem); align-items: center; }
+  .about .pic :global(img) { width: 100%; aspect-ratio: 5 / 4; object-fit: cover; border-radius: calc(var(--r) + 8px); }
+  .about p { margin-top: 1.1rem; font-size: 1.15rem; max-width: 36rem; } .about .btn { margin-top: 1.75rem; }
+
+  @media (max-width: 900px) { .inner, .know, .about { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 760px) {
+    .hero { min-height: calc(100svh - 1rem); } .inner { padding-bottom: 6.5rem; }
+    .now { grid-template-columns: 1fr; } .now a + a { padding-left: 0; border: 0; border-top: 1px solid var(--line); } .now a :global(svg) { right: 0; }
+    .bento { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: .9rem; margin-inline: calc(var(--pad) * -1); padding-inline: var(--pad); scroll-padding-inline: var(--pad); scrollbar-width: none; }
+    .bento :global(.card) { flex: 0 0 78%; scroll-snap-align: start; }
+    .bento :global(.card .pic) { flex: none; aspect-ratio: 4 / 5 !important; }
+    .bento :global(.b0 h3) { font-size: 1.15rem; }
+  }
+</style>

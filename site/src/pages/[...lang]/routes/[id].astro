@@ -1,0 +1,56 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Icon from '../../../components/Icon.astro';
+import Photo from '../../../components/Photo.astro';
+import { langPaths, t, url, type Lang } from '../../../i18n';
+import { getPlaces, getRoutes, slug, type Route } from '../../../lib/content';
+import { island, point } from '../../../lib/geo';
+export const getStaticPaths = () => langPaths().flatMap(({ params, props }) => getRoutes(props.lang).map((route) => ({ params: { ...params, id: route.id }, props: { ...props, route } })));
+const { lang, route: r } = Astro.props as { lang: Lang; route: Route };
+const d = t(lang), places = await getPlaces(lang);
+const steps = r.steps.map((s) => { const p = places.find((x) => slug(x) === s.place)!; return { ...s, p, at: point(p.data.lat, p.data.lon) }; });
+---
+<Base lang={lang} path={`routes/${r.id}`} title={`${r.title}: ${r.days} ${d.routes.days}`} description={r.tagline} photo={r.photo}>
+  <div class="wrap page-top">
+    <div class="top">
+      <div>
+        <h1>{r.title}</h1><p class="lead">{r.tagline}</p>
+        <dl><div><dt>{d.routes.season}</dt><dd>{r.season}</dd></div><div><dt>{d.routes.forWhom}</dt><dd>{r.for}</dd></div></dl>
+        <button type="button" class="btn sun" data-all={steps.map((s) => s.place).join(' ')}><Icon name="heart" />{d.routes.saveAll}</button>
+      </div>
+      <svg viewBox="0 0 490 830" aria-hidden="true">
+        <path d={island.path} class="land" />
+        <polyline points={steps.map((s) => `${s.at.x},${s.at.y}`).join(' ')} pathLength="1" />
+        {steps.map((s, i) => <g><circle cx={s.at.x} cy={s.at.y} r="17" /><text x={s.at.x} y={s.at.y + 6.500} text-anchor="middle">{i + 1}</text></g>)}
+      </svg>
+    </div>
+    <ol class="steps">
+      {steps.map((s) => (
+        <li class="reveal">
+          <p class="day"><b>{s.days}</b></p>
+          <div>{s.road && <p class="road"><Icon name="route" size={20} />{s.road}</p>}<h2><a href={url(lang, `places/${s.place}`)}>{s.p.data.title}</a></h2><p>{s.text}</p></div>
+          <Photo id={s.place} alt="" sizes="(max-width: 760px) 100vw, 25vw" />
+        </li>
+      ))}
+    </ol>
+    <p class="note">{d.routes.transfers}</p>
+  </div>
+</Base>
+<style>
+  .top { display: grid; grid-template-columns: 1.4fr 1fr; gap: 2rem; align-items: center; } .lead { margin-top: 1.25rem; }
+  dl { margin: 2rem 0; display: flex; flex-wrap: wrap; gap: 1.25rem 3rem; } dt { color: var(--soft); font-size: .95rem; } dd { margin: 0; font-weight: 550; max-width: 24rem; }
+  svg { height: min(34rem, 68vh); margin-inline: auto; } .land { fill: #dcebdf; } polyline { fill: none; stroke: var(--forest); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; animation: draw 2.4s .3s ease-out both; } @keyframes draw { from { stroke-dashoffset: 1; } }
+  svg circle { fill: var(--sun); stroke: #fff; stroke-width: 3; } svg text { font: 700 18px var(--text); fill: var(--deep); }
+  .steps { list-style: none; margin: clamp(2.5rem, 6vw, 5rem) 0 0; padding: 0; }
+  .steps li { position: relative; display: grid; grid-template-columns: minmax(5rem, 1fr) 3fr 1.6fr; gap: 1rem clamp(1rem, 4vw, 4rem); align-items: center; padding: 1.75rem 0; border-top: 1px solid var(--line); }
+  .day b { font: 500 clamp(1.8rem, 4vw, 3.25rem)/1 var(--display); letter-spacing: -.06em; color: var(--leaf); white-space: nowrap; }
+  .steps h2 { font-size: clamp(1.3rem, 2.4vw, 1.9rem); } .steps h2 a { text-decoration: none; } .steps h2 a::after { content: ''; position: absolute; inset: 0; } .steps li:hover h2 { color: var(--leaf); }
+  .steps h2 + p { margin-top: .6rem; max-width: 34rem; } .road { display: flex; align-items: center; gap: .45rem; margin-bottom: .55rem; color: var(--sun-ink); font-weight: 550; font-size: 1rem; }
+  .steps :global(img) { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 22px; } .note { margin-top: 1.5rem; color: var(--soft); }
+  @media (max-width: 760px) { .top { grid-template-columns: minmax(0, 1fr); } svg { height: 25rem; } .steps li { grid-template-columns: 1fr; gap: .8rem; } .steps :global(img) { aspect-ratio: 16 / 9; } }
+</style>
+<script>
+  import { read, write } from '../../../lib/plan';
+  const b = document.querySelector<HTMLButtonElement>('[data-all]')!;
+  b.addEventListener('click', () => { write([...b.dataset.all!.split(' '), ...read()]); location.href = document.querySelector<HTMLAnchorElement>('header a.plan')!.href; });
+</script>

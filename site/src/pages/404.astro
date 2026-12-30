@@ -1,0 +1,9 @@
+---
+import Base from '../layouts/Base.astro';
+import { DEFAULT_LANG, t, url } from '../i18n';
+const d = t(DEFAULT_LANG);
+---
+<Base lang={DEFAULT_LANG} title={d.notFound.title} noindex>
+  <div class="wrap page-top"><h1>{d.notFound.title}</h1><p class="lead">{d.notFound.text}</p><a class="btn" href={url(DEFAULT_LANG)}>{d.nav.home}</a></div>
+</Base>
+<style>.lead { margin: 1.5rem 0 2rem; }</style>
